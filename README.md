@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-Regressor-FF6600?style=flat-square)](https://xgboost.readthedocs.io/)
+[![Docker](https://img.shields.io/badge/Docker-Container-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 
 </div>
 
@@ -46,7 +47,7 @@ Validated against a held-out **20% test split** on 10,000 unseen market records:
 
 ---
 
-## 🏗️ Architecture
+## ⚙️ Folder Structure
 
 ```
 surge-pricing-engine/
@@ -62,7 +63,9 @@ surge-pricing-engine/
 │
 ├── models/
 │   └── surge_model.joblib            # Serialized model + preprocessing artifacts
-│
+|
+├── Dockerfile                        # Container production build instructions
+├── requirements.txt                  # Python production package dependencies
 ├── .gitignore
 └── README.md
 ```
@@ -70,26 +73,40 @@ surge-pricing-engine/
 
 ## 🚀 Getting Started
 
-### Installation
+### Prerequisites
+* **Local Run:** Python 3.9+ 
+* **Containerized Run:** Docker installed and running on your system.
 
+First, clone the repository and navigate to the root directory:
 ```bash
-# 1. Clone the repository
 git clone https://github.com/aayush-778/surge-pricing-engine.git
 cd surge-pricing-engine
+```
+### Option A: Running via Docker (Recommended / Production Setup)
+This method spins up the microservice completely containerized and isolated from your host system environment.
 
+Note: Ensure you have generated your model artifacts (models/surge_model.joblib) using the local pipeline steps given before running your container build, as the Dockerfile copies it directly into the image snapshot.
+
+```bash
+# 1. Build the Docker image
+docker build -t surge-api .
+
+# 2. Launch the container environment
+docker run -d -p 8000:8000 --name pricing-service surge-api
+```
+
+### Option B: Running Natively (Local Development)
+Use this method if you want to modify scripts, regenerate data, or run the training routines natively on your local system.
+
+```bash
 # Initialize an isolated virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 
 # Install Project Dependencies
-pip install pandas numpy scikit-learn xgboost fastapi uvicorn joblib
-```
+pip install -r requirements.txt
 
-### Usage
-
-Run the three pipeline stages in order:
-
-```bash
+# Run the three pipeline stages in order:
 # Step 1 — Mathematically simulate the market state transactions
 python src/generate_data.py
 
@@ -100,6 +117,7 @@ python src/train.py
 uvicorn src.app:app --reload
 ```
 
+### 🌐 Interacting with the Microservice
 The API will be live at `http://127.0.0.1:8000`.
 
 Interactive API docs (Swagger UI) are auto-generated at:
@@ -127,7 +145,7 @@ Returns a surge pricing multiplier for a given market snapshot.
 }
 ```
 
-**Response Payload(200 OK)**
+**Response Payload (200 OK)**
 
 ```json
 {
@@ -142,7 +160,7 @@ Returns a surge pricing multiplier for a given market snapshot.
 
 ---
 
-## ⚙️ How It Works
+## 🧠 Core Workflow
 
 ```
 Incoming Request
@@ -161,16 +179,10 @@ The model learns the non-linear interaction between supply scarcity, temporal de
 
 ---
 
-## 📦 Dependencies
+## 📦 Core Dependencies
 
-```
-fastapi
-uvicorn
-xgboost
-scikit-learn
-pandas
-numpy
-joblib
-```
+* **Web Infrastructure:** `fastapi`, `uvicorn`
+* **Data Processing & ML Frameworks:** `pandas`, `numpy`, `scikit-learn`, `xgboost`
+* **Artifact Serialization:** `joblib`
 
 ---
