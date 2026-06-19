@@ -1,0 +1,8 @@
+# Python Environment & Cache
+.venv/
+__pycache__/
+*.pyc
+
+# Local Data and Saved Models
+data/
+models/surge_model.joblib
